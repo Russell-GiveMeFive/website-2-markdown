@@ -1,0 +1,14 @@
+{
+  "name": "clipmd",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "clipmd — Chrome MV3 网页正文转 Markdown 扩展的评测脚手架（评测侧）",
+  "scripts": {
+    "fixtures": "python3 eval/gen_fixtures.py --out /tmp/clipmd-fx",
+    "grade": "node eval/grade.mjs --ext ./src --fixtures /tmp/clipmd-fx"
+  },
+  "devDependencies": {
+    "playwright": "1.59.1"
+  }
+}
