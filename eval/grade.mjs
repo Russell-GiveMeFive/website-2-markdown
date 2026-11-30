@@ -875,6 +875,28 @@ async function main() {
       ms: r.ms === null ? null : Math.round(r.ms),
       ...(r.error ? { error: r.error } : {}),
     }));
+    try {
+      const bigUrl = `${origin}/pages/${bigEntry.id}.html`;
+      const heap = () => page.evaluate(() =>
+        globalThis.performance && performance.memory ? performance.memory.usedJSHeapSize : null);
+      await page.goto(bigUrl, { waitUntil: 'load' });
+      const before = await heap();
+      const tabId = await ctx.sw.evaluate(async (u) => {
+        const tabs = await chrome.tabs.query({});
+        const hit = tabs.find((t) => t.url === u);
+        return hit ? hit.id : null;
+      }, bigUrl);
+      await ctx.sw.evaluate((id) => globalThis.__clipmd(id), tabId);
+      await page.waitForTimeout(50);
+      const after = await heap();
+      report.runtime = {
+        heap_before_bytes: before,
+        heap_after_bytes: after,
+        heap_delta_bytes: (after ?? 0) - (before ?? 0),
+      };
+    } catch (e) {
+      report.runtime = { error: String((e && e.message) || e) };
+    }
     report.finished_at = new Date().toISOString();
 
     fs.mkdirSync(path.dirname(reportPath), { recursive: true });
